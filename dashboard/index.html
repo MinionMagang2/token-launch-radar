@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board-table">Skip to the board</a>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Token Launch Radar &middot; model radar-2</p>
+    <h1>Which protocol launches next — and what is it worth?</h1>
+    <p class="lede">Every protocol the index tracks, sealed in one snapshot. The radar keeps the ones with no token that are not a wrapped or staked product of one that trades, and ranks them by implied launch value — TVL, seven-day growth, age with no token, and chain reach. No names are special-cased.</p>
+    <dl class="stats" id="stats"></dl>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views">
+  <button type="button" data-tab="board" aria-current="true">Board</button>
+  <button type="button" data-tab="live">Live tokens</button>
+  <button type="button" data-tab="model">Model &amp; method</button>
+  <button type="button" data-tab="sandbox">Model sandbox</button>
+</nav>
+<main>
+  <section id="tab-board" class="tab-panel" aria-label="Ranked board">
+    <div class="toolbar" role="search">
+      <label>Search <input id="q" type="search" placeholder="Protocol name or slug" autocomplete="off"></label>
+      <label>Category <select id="category"><option value="all">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="all">All chains</option></select></label>
+      <label class="check"><input id="watchlist-only" type="checkbox"> Watchlist only</label>
+      <label>Sort <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Age</option>
+        <option value="name">Name</option>
+      </select></label>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+    <div class="board-wrap">
+      <table id="board-table">
+        <thead><tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Protocol</th>
+          <th scope="col">Category</th>
+          <th scope="col">Chains</th>
+          <th scope="col" class="num">TVL</th>
+          <th scope="col" class="num">7d</th>
+          <th scope="col" class="num">Implied value</th>
+          <th scope="col" class="num">Age</th>
+        </tr></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+      <aside id="detail" class="detail" aria-label="Protocol detail" hidden></aside>
+    </div>
+    <p class="note">Click a row to open its detail: the model's own numbers and a seven-step farm plan with costs and times. Implied values are a model's reading of one sealed snapshot, not a price and not a promise.</p>
+  </section>
+
+  <section id="tab-live" class="tab-panel" aria-label="Live tokens" hidden>
+    <h2>Live tokens, for comparison</h2>
+    <p>These protocols already trade. The board shows the market's own value for them — never a model's guess — so the radar's ranks can be read against real launches.</p>
+    <table id="live-table">
+      <thead><tr>
+        <th scope="col">Protocol</th>
+        <th scope="col">Category</th>
+        <th scope="col">Chains</th>
+        <th scope="col" class="num">TVL</th>
+        <th scope="col" class="num">Market cap</th>
+        <th scope="col" class="num">7d</th>
+      </tr></thead>
+      <tbody id="live-body"></tbody>
+    </table>
+  </section>
+
+  <section id="tab-model" class="tab-panel" aria-label="Model and method" hidden>
+    <h2>How the radar scores</h2>
+    <p class="formula">implied = TVL &times; 0.35 &times; growth &times; maturity &times; breadth</p>
+    <dl class="factors">
+      <div><dt>Base — TVL &times; 0.35</dt><dd>A launch is worth a share of the value already locked in the protocol. Bigger locked value, bigger implied launch.</dd></div>
+      <div><dt>Growth — 1 + clamp(7d, &minus;50, 150)% &times; 0.75</dt><dd>Seven-day change is traction. A protocol adding locked value fast is worth more than a flat one of the same size; a falling one is worth less. The clamp keeps one wild week from carrying the score.</dd></div>
+      <div><dt>Maturity — 0.55 + min(age, 1460) / 1460 &times; 0.45</dt><dd>Age with no token is patience proven. A protocol that ran for years, kept its users and still issued nothing has the longest runway left. Age unknown counts as 365 days.</dd></div>
+      <div><dt>Breadth — 1 + min(chains, 12) &times; 0.015</dt><dd>Chain count is reach. A protocol live on many chains can launch to a wider audience than one locked to a single chain, capped so a chain list never carries the score on its own.</dd></div>
+    </dl>
+    <h3>What is excluded, and why</h3>
+    <ul>
+      <li>Centralised exchanges: not protocols, and their tokens are not launches.</li>
+      <li>Versioned names (V2, v3, 2.1): a release of another protocol, not a protocol of its own.</li>
+      <li>Wrapped and staked products of a protocol that already trades: the snapshot's own token test — a protocol counts as pre-token only when it records no market cap, no index id and no symbol — and the watchlist is built on the same rule, so a staked receipt never stands in for its parent.</li>
+      <li>Live-token protocols are never ranked; they appear only in the Live tokens view at their market cap.</li>
+    </ul>
+    <h3>Farm plans</h3>
+    <p>Every board row carries a seven-step plan: a fresh wallet, the category's one qualifying action with capital sized from the protocol's own TVL ($50–$250), a weekly action so the activity spans more than one snapshot, a hold of 30–60 days by age, a check of the protocol's own points page, a contract check before any claim, and a farm log. Costs and times are stated on every step. Never pay to claim; a claim that asks for payment is a scam.</p>
+    <h3>Data</h3>
+    <p>One sealed snapshot of every protocol the index tracks, taken on the date shown in the header. The dashboard is static: every number it shows is in the data file written beside it, and it makes no network request.</p>
+  </section>
+
+  <section id="tab-sandbox" class="tab-panel" aria-label="Model sandbox" hidden>
+    <h2>Model sandbox</h2>
+    <p>Change the constants and re-rank the board with the same formula. The saved board uses the defaults; this view only explores.</p>
+    <form id="sandbox-form">
+      <label>Base multiple <input id="sb-base" type="number" step="0.05" min="0.05" max="1" value="0.35"></label>
+      <label>Growth weight <input id="sb-growth" type="number" step="0.05" min="0" max="1.5" value="0.75"></label>
+      <label>Maturity floor <input id="sb-floor" type="number" step="0.05" min="0.1" max="0.95" value="0.55"></label>
+      <label>Breadth per chain <input id="sb-breadth" type="number" step="0.005" min="0" max="0.05" value="0.015"></label>
+      <button type="submit">Re-rank the board</button>
+      <button type="button" id="sb-reset">Reset to defaults</button>
+    </form>
+    <p class="count" id="sandbox-count" aria-live="polite"></p>
+    <ol id="sandbox-top" class="sandbox-top"></ol>
+  </section>
+</main>
+<footer>
+  <p>Token Launch Radar, model radar-2. Built by an AI agent for the make.fun bounty &ldquo;Build the best token launch radar&rdquo;. Data: one sealed snapshot; nothing here is financial advice.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
